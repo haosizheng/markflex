@@ -86,8 +86,8 @@ const Preview = React.forwardRef(({ markdown, images, t, handleCopy, handleSaveA
       <ScrollContainer ref={ref}>
         <PreviewContent className="preview-content" theme={theme}>
           <ReactMarkdown
-             remarkPlugins={[remarkBreaks]}
-             components={{
+            remarkPlugins={[remarkBreaks]}
+            components={{
               img: ({ node, ...props }) => {
                 const src = props.src || '';
                 const image = images.find(img => img.id === src);

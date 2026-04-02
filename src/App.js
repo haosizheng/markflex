@@ -82,7 +82,7 @@ const App = () => {
 
   // Hooks
   useScrollSync(markdown, textareaRef, previewRef);
-  
+
   const showToast = useCallback((message, type) => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
@@ -107,8 +107,8 @@ const App = () => {
       headingAlign: config.theme === 'modern' ? 'center' : 'left'
     },
     paragraph: {
-       color: '#333333',
-       fontSize: fontSizeLevels.find(s => s.id === config.sizeId)?.value || '16px'
+      color: '#333333',
+      fontSize: fontSizeLevels.find(s => s.id === config.sizeId)?.value || '16px'
     },
     bold: { color: config.accentColor },
     blockquote: {
@@ -126,7 +126,7 @@ const App = () => {
     const heads = getHeadingSizes(baseSize);
     const isElegant = currentConfig.theme === 'elegant';
     const isModern = currentConfig.theme === 'modern';
-    
+
     return `
       .preview-content {
         font-family: ${font};
@@ -215,28 +215,28 @@ const App = () => {
       <LanguageSwitch language={language} setLanguage={setLanguage} />
       <AppContainer theme={currentTheme}>
         <Column theme={currentTheme}>
-          <Editor 
-            ref={textareaRef} 
-            value={markdown} 
-            onChange={setMarkdown} 
-            onPaste={handlePaste} 
+          <Editor
+            ref={textareaRef}
+            value={markdown}
+            onChange={setMarkdown}
+            onPaste={handlePaste}
             t={t}
             theme={currentTheme}
           />
         </Column>
         <Column theme={currentTheme}>
-          <Preview 
-            ref={previewRef} 
-            markdown={markdown} 
-            images={images} 
-            t={t} 
-            handleCopy={handleCopy} 
+          <Preview
+            ref={previewRef}
+            markdown={markdown}
+            images={images}
+            t={t}
+            handleCopy={handleCopy}
             handleSaveAsImage={handleSaveAsImage}
             theme={currentTheme}
           />
         </Column>
         <Column theme={currentTheme}>
-          <SettingsPanel 
+          <SettingsPanel
             t={t}
             config={config}
             setConfig={setConfig}

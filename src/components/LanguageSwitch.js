@@ -31,14 +31,14 @@ const LangButton = styled.button`
 const LanguageSwitch = ({ language, setLanguage }) => {
   return (
     <FloatingContainer>
-      <LangButton 
-        active={language === 'zh'} 
+      <LangButton
+        active={language === 'zh'}
         onClick={() => setLanguage('zh')}
       >
         ZH
       </LangButton>
-       <LangButton 
-        active={language === 'en'} 
+      <LangButton
+        active={language === 'en'}
         onClick={() => setLanguage('en')}
       >
         EN
