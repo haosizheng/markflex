@@ -1,49 +1,50 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 
-const LanguageSwitchContainer = styled.div`
+const FloatingContainer = styled.div`
   position: fixed;
-  top: 20px;
-  right: 40px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  top: 15px;
+  right: 15px;
   z-index: 1000;
+  display: flex;
+  gap: 8px;
 `;
 
-const LanguageButton = styled.button`
-  padding: 8px 16px;
-  border: 1px solid #ddd;
+const LangButton = styled.button`
+  background: ${props => props.active ? '#333' : 'transparent'};
+  color: ${props => props.active ? '#fff' : '#666'};
+  border: 1px solid ${props => props.active ? '#333' : '#ddd'};
+  padding: 4px 8px;
   border-radius: 4px;
-  background: ${props => props.active ? '#1890ff' : 'white'};
-  color: ${props => props.active ? 'white' : '#333'};
+  font-size: 11px;
   cursor: pointer;
-  transition: all 0.3s ease;
-  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
 
   &:hover {
-    border-color: #1890ff;
-    background: ${props => props.active ? '#40a9ff' : '#f5f5f5'};
+    border-color: #333;
+    color: #333;
   }
 `;
 
 const LanguageSwitch = ({ language, setLanguage }) => {
   return (
-    <LanguageSwitchContainer>
-      <LanguageButton 
+    <FloatingContainer>
+      <LangButton 
         active={language === 'zh'} 
         onClick={() => setLanguage('zh')}
       >
-        中文
-      </LanguageButton>
-      <LanguageButton 
+        ZH
+      </LangButton>
+       <LangButton 
         active={language === 'en'} 
         onClick={() => setLanguage('en')}
       >
-        English
-      </LanguageButton>
-    </LanguageSwitchContainer>
+        EN
+      </LangButton>
+    </FloatingContainer>
   );
 };
 
-export default LanguageSwitch; 
+export default LanguageSwitch;

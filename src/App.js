@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import styled, { createGlobalStyle } from 'styled-components';
 import { translations } from './translations';
 import LanguageSwitch from './components/LanguageSwitch';
-import { defaultValues, styleTemplates } from './config/styleConfig';
+import { defaultRedesignValues, fontFamilies, fontSizeLevels, themeColors, getHeadingSizes, appThemes } from './config/styleConfig';
 
 // Components
 import Editor from './components/Editor';
@@ -18,29 +18,36 @@ const GlobalStyle = createGlobalStyle`
     margin: 0;
     padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: ${props => props.theme.text};
+    background-color: ${props => props.theme.bg};
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  /* Resetting input focus */
+  *:focus {
+    outline: none;
   }
 `;
 
-const Title = styled.h1`
-  text-align: center;
-  font-size: 36px;
-  margin: 30px 0;
-  font-family: 'Times New Roman', serif;
-  color: #2c3e50;
-  font-weight: 700;
-`;
-
 const AppContainer = styled.div`
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 0 40px 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 340px;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: ${props => props.theme.bg};
 `;
 
-const EditingContainer = styled.div`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 30px;
-  margin-top: 20px;
+const Column = styled.div`
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid ${props => props.theme.border};
+  display: flex;
+  flex-direction: column;
+  
+  &:last-child {
+    border-right: none;
+  }
 `;
 
 const ToastContainer = styled.div`
@@ -51,55 +58,41 @@ const ToastContainer = styled.div`
 `;
 
 const Toast = styled.div`
-  padding: 12px 24px;
-  border-radius: 4px;
-  background-color: ${props => props.type === 'success' ? '#52c41a' : '#ff4d4f'};
+  padding: 10px 20px;
+  border-radius: 6px;
+  background-color: ${props => props.type === 'success' ? '#27ae60' : '#e74c3c'};
   color: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-  animation: slideIn 0.3s ease-out;
-
-  @keyframes slideIn {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-  }
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-size: 14px;
 `;
 
 const App = () => {
-  const [toast, setToast] = useState(null);
-  const [images, setImages] = useState([]);
   const [language, setLanguage] = useState('zh');
-  const [markdown, setMarkdown] = useState(`# 欢迎来到古希腊掌管排版的神
+  const [config, setConfig] = useState(defaultRedesignValues);
+  const [markdown, setMarkdown] = useState(`# MarkFlex 沉浸式排版
 
-### 使用方法
+### 开始你的创作
 
-1. 在左侧输入面板中：粘贴你的 Markdown 内容
-2. 在中间预览面板中：查看**富文本格式化**结果
-3. 在右侧格式编辑器中：选择模版或者自定义样式
-4. 使用"复制"按钮一键复制富文本到支持富文本的编辑器中
-5. 使用"保存为图片"按钮一键保存为图片
-6. 图片目前仅支持逐个粘贴
+1. **左侧写字**: 输入 Markdown。
+2. **中间预览**: 所见即所得。
+3. **右侧调色**: 极致简约的控制面板。
 
-> 尝试粘贴你的笔记到左侧输入面板，让古希腊掌管排版的神**一秒帮你完成排版！**
+> 主题色会整体影响标题、加粗和列表。这就是 **Theme Driven** 的魔力。
 
 ---
 
-# Welcome to MarkFlex
+# Minimalist Writing
 
-### How to Use
-
-1. Type Markdown in the left panel
-2. See the **rich-text** formatted result in the preview panel
-3. Customize styles in the **Format Editor**
-4. Copy the result with the "Copy All" button
-
-> Try pasting an image or formatting some text to see FlexMark in action!`);
-
-  const [currentTemplate, setCurrentTemplate] = useState('cleanMinimal');
-  const [styleConfig, setStyleConfig] = useState(styleTemplates.cleanMinimal.styles);
+This is a **simplified** writing experience. 
+Choose a color, pick a font, and let the software handle the rest.
+`);
+  const [images, setImages] = useState([]);
+  const [toast, setToast] = useState(null);
 
   const textareaRef = useRef(null);
   const previewRef = useRef(null);
   const t = translations[language];
+  const currentTheme = appThemes[config.appMode] || appThemes.light;
 
   // Hooks
   useScrollSync(markdown, textareaRef, previewRef);
@@ -109,132 +102,146 @@ const App = () => {
     setTimeout(() => setToast(null), 3000);
   }, []);
 
-  const { handleCopy, handleSaveAsImage } = useRichTextExport(previewRef, styleConfig, images, t, showToast);
+  // Simplified style configuration for rich text export
+  const exportStyleConfig = {
+    global: {
+      fontFamily: fontFamilies.find(f => f.id === config.fontId)?.stack || '',
+      lineHeight: '1.7',
+      letterSpacing: '0.05em',
+      paragraphSpacing: '1.5em',
+      headingColor: config.accentColor,
+      headingAlign: config.theme === 'modern' ? 'center' : 'left'
+    },
+    paragraph: {
+       color: '#333333',
+       fontSize: fontSizeLevels.find(s => s.id === config.sizeId)?.value || '16px'
+    },
+    bold: { color: config.accentColor },
+    blockquote: {
+      borderColor: config.accentColor,
+      backgroundColor: config.appMode === 'dark' ? '#2d2d2d' : '#f9f9f9',
+      color: config.appMode === 'dark' ? '#cbd5e0' : '#666'
+    }
+  };
 
-  const generateCSS = (config) => {
-    const headingSizes = {
-      large: { h1: '32px', h2: '28px', h3: '24px' },
-      medium: { h1: '28px', h2: '24px', h3: '20px' },
-      small: { h1: '24px', h2: '20px', h3: '16px' }
-    };
-    const sizes = headingSizes[config.global.headingSize] || headingSizes.medium;
+  const { handleCopy, handleSaveAsImage } = useRichTextExport(previewRef, exportStyleConfig, images, t, showToast);
 
+  const generateCSS = (currentConfig) => {
+    const font = fontFamilies.find(f => f.id === currentConfig.fontId)?.stack;
+    const baseSize = fontSizeLevels.find(s => s.id === currentConfig.sizeId)?.value || '16px';
+    const heads = getHeadingSizes(baseSize);
+    
     return `
       .preview-content {
-        font-family: ${config.global.fontFamily};
-        letter-spacing: ${config.global.letterSpacing};
-        line-height: ${config.global.lineHeight} !important;
+        font-family: ${font};
+        line-height: 1.75;
+        color: ${currentTheme.text};
+        text-align: ${currentConfig.isJustified ? 'justify' : 'left'};
       }
+      .preview-content h1, .preview-content h2, .preview-content h3, .preview-content h4 {
+        color: ${currentConfig.accentColor};
+        text-align: ${currentConfig.theme === 'modern' ? 'center' : 'left'};
+        margin: 1.5em 0 1em 0;
+      }
+      .preview-content h1 { font-size: ${heads.h1}; }
+      .preview-content h2 { font-size: ${heads.h2}; }
+      .preview-content h3 { font-size: ${heads.h3}; }
+      .preview-content h4 { font-size: ${heads.h4}; }
+      
       .preview-content p {
-        color: ${config.paragraph.color};
-        font-size: ${config.paragraph.fontSize};
-        margin-bottom: ${config.global.paragraphSpacing};
+        font-size: ${baseSize};
+        margin-bottom: 1.5em;
+        line-height: 1.75;
       }
-      .preview-content strong { color: ${config.bold.color}; }
-      .preview-content h1 { font-size: ${sizes.h1}; color: ${config.global.headingColor}; text-align: ${config.global.headingAlign}; margin: ${config.global.paragraphSpacing} 0; }
-      .preview-content h2 { font-size: ${sizes.h2}; color: ${config.global.headingColor}; text-align: ${config.global.headingAlign}; margin: ${config.global.paragraphSpacing} 0; }
-      .preview-content h3 { font-size: ${sizes.h3}; color: ${config.global.headingColor}; text-align: ${config.global.headingAlign}; margin: ${config.global.paragraphSpacing} 0; }
+      .preview-content strong {
+        color: ${currentConfig.accentColor};
+      }
       .preview-content blockquote {
-        color: ${config.blockquote.color || '#666'};
-        border-left: 4px solid ${config.blockquote.borderColor || '#ccc'};
-        background-color: ${config.blockquote.backgroundColor || '#f9f9f9'};
-        padding: 1em;
-        margin: ${config.global.paragraphSpacing} 0;
+        border-left: 4px solid ${currentConfig.accentColor};
+        padding: 1em 1.5em;
+        background: ${currentTheme.panelBg};
+        margin: 1.5em 0;
+        border-radius: 0 4px 4px 0;
+      }
+      .preview-content li::marker {
+        color: ${currentConfig.accentColor};
+      }
+      .preview-content code {
+        background: ${currentTheme.panelBg};
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-family: ${fontFamilies.find(f => f.id === 'mono')?.stack};
       }
     `;
   };
 
   const updateStyle = (newConfig) => {
-    const newCSS = generateCSS(newConfig);
-    const styleElement = document.getElementById('dynamic-styles') || document.createElement('style');
-    styleElement.id = 'dynamic-styles';
-    styleElement.textContent = newCSS;
-    if (!document.getElementById('dynamic-styles')) document.head.appendChild(styleElement);
-  };
-
-  const handleTemplateChange = (templateName) => {
-    const template = styleTemplates[templateName];
-    if (template) {
-      setCurrentTemplate(templateName);
-      setStyleConfig(template.styles);
-      updateStyle(template.styles);
+    const css = generateCSS(newConfig);
+    const styleId = 'markflex-dynamic-css';
+    let styleTag = document.getElementById(styleId);
+    if (!styleTag) {
+      styleTag = document.createElement('style');
+      styleTag.id = styleId;
+      document.head.appendChild(styleTag);
     }
+    styleTag.textContent = css;
   };
 
-  const handleStyleChange = (section, property, value) => {
-    const newConfig = JSON.parse(JSON.stringify(styleConfig));
-    if (['fontSize', 'paragraphSpacing', 'letterSpacing'].includes(property)) {
-      newConfig[section][property] = `${value.toString().replace(/px$/, '')}px`;
-    } else {
-      newConfig[section][property] = value;
-    }
-    setStyleConfig(newConfig);
-    updateStyle(newConfig);
-  };
-
-  const isValidNumberInput = (value) => value === '' || /^-?\d*\.?\d*$/.test(value);
+  useEffect(() => {
+    updateStyle(config);
+  }, [config, language]);
 
   const handlePaste = (e) => {
     const items = e.clipboardData.items;
-    for (let i = 0; i < items.length; i++) {
-      if (items[i].type.indexOf('image') !== -1) {
-        const blob = items[i].getAsFile();
+    for (const item of items) {
+      if (item.type.includes('image')) {
+        const blob = item.getAsFile();
         const reader = new FileReader();
         reader.onload = (event) => {
-          const imageUrl = event.target.result;
-          const imageId = `img-${Date.now()}`;
-          setImages(prev => [...prev, { id: imageId, url: imageUrl }]);
-          const cursorPosition = textareaRef.current.selectionStart;
-          const imageMarkdown = `\n![${imageId}](${imageId})\n`;
-          setMarkdown(prev => prev.substring(0, cursorPosition) + imageMarkdown + prev.substring(cursorPosition));
+          const id = `img-${Date.now()}`;
+          setImages(prev => [...prev, { id, url: event.target.result }]);
+          const cursor = textareaRef.current.selectionStart;
+          setMarkdown(prev => prev.slice(0, cursor) + `\n![${id}](${id})\n` + prev.slice(cursor));
         };
         reader.readAsDataURL(blob);
-        break;
       }
     }
   };
 
-  useEffect(() => {
-    handleTemplateChange('cleanMinimal');
-    const link = document.createElement('link');
-    link.href = 'https://fonts.googleapis.com/css2?family=Lato&family=Ma+Shan+Zheng&family=Montserrat&family=Noto+Sans+SC&family=Noto+Serif+SC&family=Open+Sans&family=Playfair+Display&family=Roboto&family=ZCOOL+QingKe+HuangYou&family=ZCOOL+XiaoWei&display=swap';
-    link.rel = 'stylesheet';
-    document.head.appendChild(link);
-    return () => { document.head.removeChild(link); };
-  }, []);
-
   return (
     <>
-      <GlobalStyle />
-      <Title>MarkDown To Rich Text Format</Title>
+      <GlobalStyle theme={currentTheme} />
       <LanguageSwitch language={language} setLanguage={setLanguage} />
-      <AppContainer>
-        <EditingContainer>
+      <AppContainer theme={currentTheme}>
+        <Column theme={currentTheme}>
           <Editor 
             ref={textareaRef} 
             value={markdown} 
             onChange={setMarkdown} 
             onPaste={handlePaste} 
-            t={t} 
+            t={t}
+            theme={currentTheme}
           />
+        </Column>
+        <Column theme={currentTheme}>
           <Preview 
             ref={previewRef} 
             markdown={markdown} 
             images={images} 
             t={t} 
             handleCopy={handleCopy} 
-            handleSaveAsImage={handleSaveAsImage} 
+            handleSaveAsImage={handleSaveAsImage}
+            theme={currentTheme}
           />
+        </Column>
+        <Column theme={currentTheme}>
           <SettingsPanel 
-            t={t} 
-            styleTemplates={styleTemplates} 
-            currentTemplate={currentTemplate} 
-            handleTemplateChange={handleTemplateChange} 
-            styleConfig={styleConfig} 
-            handleStyleChange={handleStyleChange}
-            isValidNumberInput={isValidNumberInput}
+            t={t}
+            config={config}
+            setConfig={setConfig}
+            theme={currentTheme}
           />
-        </EditingContainer>
+        </Column>
       </AppContainer>
       {toast && (
         <ToastContainer>
