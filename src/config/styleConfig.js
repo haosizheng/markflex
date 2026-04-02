@@ -139,34 +139,6 @@ export const styleTemplates = {
     }
   },
 
-  elegantSerif: {
-    nameKey: "templateElegantSerif",
-    styles: {
-      global: {
-        fontFamily: "serif",
-        letterSpacing: "0.3px",
-        lineHeight: "1.8",
-        paragraphSpacing: "24px",
-        headingAlign: "center",
-        headingColor: "#6b4c4c",
-        headingSize: "large"
-      },
-      paragraph: { color: '#333333', fontSize: '16px' },
-      bold: { color: '#6b4c4c' },
-      blockquote: {
-        color: '#666666',
-        fontSize: '16px',
-        borderColor: '#d4b8b8',
-        backgroundColor: '#f0e8e8'
-      },
-      code: {
-        color: '#6b4c4c',
-        fontSize: '15px',
-        backgroundColor: '#f0e8e8',
-        fontFamily: "'Microsoft YaHei', monospace"
-      }
-    }
-  },
 
   modernBusiness: {
     nameKey: "templateModernBusiness",
@@ -197,41 +169,6 @@ export const styleTemplates = {
     }
   },
 
-  youthVibe: {
-    nameKey: "templateYouthVibe",
-    styles: {
-      global: {
-        fontFamily: "'Microsoft YaHei', -apple-system, sans-serif",
-        letterSpacing: "0.3px",
-        lineHeight: "1.75",
-        paragraphSpacing: "22px",
-        headingAlign: "left",
-        headingColor: "#6366f1",
-        headingSize: "medium"
-      },
-      paragraph: { 
-        color: '#374151', 
-        fontSize: '15px' 
-      },
-      bold: { 
-        color: '#6366f1' 
-      },
-      blockquote: {
-        color: '#4f46e5',
-        fontSize: '15px',
-        borderColor: '#818cf8',
-        backgroundColor: '#e4e7f5',
-        borderLeft: '4px solid'
-      },
-      code: {
-        color: '#4f46e5',
-        fontSize: '14px',
-        backgroundColor: '#e4e7f5',
-        fontFamily: "'Microsoft YaHei', monospace",
-        borderRadius: '4px'
-      }
-    }
-  },
 
   minimalDark: {
     nameKey: "templateMinimalDark",
@@ -294,61 +231,5 @@ export const styleTemplates = {
 
 
 
-  modernMedia: {
-    nameKey: "templateModernMedia",
-    styles: {
-      global: {
-        fontFamily: "'Microsoft YaHei', -apple-system, sans-serif",
-        letterSpacing: "0.3px",
-        lineHeight: "1.7",
-        paragraphSpacing: "22px",
-        headingAlign: "left",
-        headingColor: "#ff3366",
-        headingSize: "medium"
-      },
-      paragraph: { color: '#333333', fontSize: '15px' },
-      bold: { color: '#ff3366' },
-      blockquote: {
-        color: '#666666',
-        fontSize: '15px',
-        borderColor: '#ff3366',
-        backgroundColor: '#f8e1e6'
-      },
-      code: {
-        color: '#ff3366',
-        fontSize: '14px',
-        backgroundColor: '#f8e1e6',
-        fontFamily: "'Microsoft YaHei', monospace"
-      }
-    }
-  },
 
-  professionalNote: {
-    nameKey: "templateProfessionalNote",
-    styles: {
-      global: {
-        fontFamily: "'PingFang SC', -apple-system, sans-serif",
-        letterSpacing: "0.2px",
-        lineHeight: "1.75",
-        paragraphSpacing: "20px",
-        headingAlign: "left",
-        headingColor: "#2c5282",
-        headingSize: "medium"
-      },
-      paragraph: { color: '#2d3748', fontSize: '15px' },
-      bold: { color: '#2c5282' },
-      blockquote: {
-        color: '#4a5568',
-        fontSize: '15px',
-        borderColor: '#2c5282',
-        backgroundColor: '#dce7f3'
-      },
-      code: {
-        color: '#2c5282',
-        fontSize: '14px',
-        backgroundColor: '#dce7f3',
-        fontFamily: "'PingFang SC', monospace"
-      }
-    }
-  }
 };
