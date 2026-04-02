@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
 import styled from 'styled-components';
+import remarkBreaks from 'remark-breaks';
 
 const PreviewWrapper = styled.div`
   flex: 1;
@@ -83,25 +84,10 @@ const Preview = React.forwardRef(({ markdown, images, t, handleCopy, handleSaveA
         </ToolbarButton>
       </FloatingToolbar>
       <ScrollContainer ref={ref}>
-        <PreviewContent className="preview-content">
+        <PreviewContent className="preview-content" theme={theme}>
           <ReactMarkdown
-            components={{
-              p: ({ node, ...props }) => {
-                const text = props.children[0];
-                if (typeof text === 'string' && text.includes('\n')) {
-                  return (
-                    <p style={{ backgroundColor: 'transparent' }}>
-                      {text.split('\n').map((line, i) => (
-                        <React.Fragment key={i}>
-                          {line}
-                          {i < text.split('\n').length - 1 && <br />}
-                        </React.Fragment>
-                      ))}
-                    </p>
-                  );
-                }
-                return <p {...props} />;
-              },
+             remarkPlugins={[remarkBreaks]}
+             components={{
               img: ({ node, ...props }) => {
                 const src = props.src || '';
                 const image = images.find(img => img.id === src);
