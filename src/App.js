@@ -32,7 +32,7 @@ const GlobalStyle = createGlobalStyle`
 
 const AppContainer = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr 340px;
+  grid-template-columns: 1fr 1fr 400px;
   height: 100vh;
   width: 100vw;
   overflow: hidden;

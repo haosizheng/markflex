@@ -11,8 +11,8 @@ const GroupContainer = styled.div`
 
 const OptionButton = styled.button`
   flex: 1;
-  min-width: 60px;
-  padding: 8px 4px;
+  min-width: 40px;
+  padding: 8px 2px;
   background: ${props => props.$active ? props.$accent || '#333' : 'transparent'};
   color: ${props => props.$active ? '#fff' : '#666'};
   border: 1px solid ${props => props.$active ? props.$accent || '#333' : '#ddd'};

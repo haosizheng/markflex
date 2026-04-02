@@ -6,7 +6,7 @@ import { fontFamilies, fontSizeLevels, themeColors } from '../config/styleConfig
 const PanelWrapper = styled.div`
   width: 100%;
   height: 100%;
-  padding: 30px;
+  padding: 24px;
   background-color: ${props => props.$theme?.panelBg || '#f8f9fa'};
   color: ${props => props.$theme?.text || '#333'};
   border-left: 1px solid ${props => props.$theme?.border || '#eee'};
