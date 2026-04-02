@@ -1,26 +1,77 @@
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import styled, { createGlobalStyle } from 'styled-components';
+import { translations } from './translations';
+import LanguageSwitch from './components/LanguageSwitch';
+import { defaultRedesignValues, fontFamilies, fontSizeLevels, themeColors, getHeadingSizes, appThemes } from './config/styleConfig';
 import { defaultContent } from './config/defaultContent';
+
+// Components
+import Editor from './components/Editor';
+import Preview from './components/Preview';
+import SettingsPanel from './components/SettingsPanel';
+
+// Hooks
+import { useScrollSync } from './hooks/useScrollSync';
+import { useRichTextExport } from './hooks/useRichTextExport';
 
 const GlobalStyle = createGlobalStyle`
   body {
     margin: 0;
     padding: 0;
-...
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    color: ${props => props.theme.text};
+    background-color: ${props => props.theme.bg};
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  /* Resetting input focus */
+  *:focus {
+    outline: none;
+  }
+`;
+
+const AppContainer = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr 340px;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: ${props => props.theme.bg};
+`;
+
+const Column = styled.div`
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid ${props => props.theme.border};
+  display: flex;
+  flex-direction: column;
+  
+  &:last-child {
+    border-right: none;
+  }
+`;
+
+const ToastContainer = styled.div`
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 1000;
+`;
+
+const Toast = styled.div`
+  padding: 10px 20px;
+  border-radius: 6px;
+  background-color: ${props => props.$type === 'success' ? '#27ae60' : '#e74c3c'};
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-size: 14px;
+`;
+
 const App = () => {
   const [language, setLanguage] = useState('zh');
+  const [config, setConfig] = useState(defaultRedesignValues);
   const [markdown, setMarkdown] = useState(defaultContent.zh);
   const prevLang = useRef(language);
-...
-  useEffect(() => {
-    updateStyle(config);
-  }, [config, language]);
-
-  useEffect(() => {
-    // If the user hasn't edited the default content, switch it when language changes
-    if (markdown === defaultContent[prevLang.current]) {
-      setMarkdown(defaultContent[language]);
-    }
-    prevLang.current = language;
-  }, [language, markdown]);
   const [images, setImages] = useState([]);
   const [toast, setToast] = useState(null);
 
@@ -36,6 +87,14 @@ const App = () => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 3000);
   }, []);
+
+  // Sync content with language if user hasn't edited the default
+  useEffect(() => {
+    if (markdown === defaultContent[prevLang.current]) {
+      setMarkdown(defaultContent[language]);
+    }
+    prevLang.current = language;
+  }, [language, markdown]);
 
   // Simplified style configuration for rich text export
   const exportStyleConfig = {
@@ -187,7 +246,7 @@ const App = () => {
       </AppContainer>
       {toast && (
         <ToastContainer>
-          <Toast type={toast.type}>{toast.message}</Toast>
+          <Toast $type={toast.type}>{toast.message}</Toast>
         </ToastContainer>
       )}
     </>
