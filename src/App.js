@@ -1,91 +1,26 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
-import styled, { createGlobalStyle } from 'styled-components';
-import { translations } from './translations';
-import LanguageSwitch from './components/LanguageSwitch';
-import { defaultRedesignValues, fontFamilies, fontSizeLevels, themeColors, getHeadingSizes, appThemes } from './config/styleConfig';
-
-// Components
-import Editor from './components/Editor';
-import Preview from './components/Preview';
-import SettingsPanel from './components/SettingsPanel';
-
-// Hooks
-import { useScrollSync } from './hooks/useScrollSync';
-import { useRichTextExport } from './hooks/useRichTextExport';
+import { defaultContent } from './config/defaultContent';
 
 const GlobalStyle = createGlobalStyle`
   body {
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    color: ${props => props.theme.text};
-    background-color: ${props => props.theme.bg};
-    transition: background-color 0.3s ease, color 0.3s ease;
-  }
-  
-  /* Resetting input focus */
-  *:focus {
-    outline: none;
-  }
-`;
-
-const AppContainer = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr 340px;
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;
-  background-color: ${props => props.theme.bg};
-`;
-
-const Column = styled.div`
-  height: 100%;
-  overflow: hidden;
-  border-right: 1px solid ${props => props.theme.border};
-  display: flex;
-  flex-direction: column;
-  
-  &:last-child {
-    border-right: none;
-  }
-`;
-
-const ToastContainer = styled.div`
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 1000;
-`;
-
-const Toast = styled.div`
-  padding: 10px 20px;
-  border-radius: 6px;
-  background-color: ${props => props.type === 'success' ? '#27ae60' : '#e74c3c'};
-  color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  font-size: 14px;
-`;
-
+...
 const App = () => {
   const [language, setLanguage] = useState('zh');
-  const [config, setConfig] = useState(defaultRedesignValues);
-  const [markdown, setMarkdown] = useState(`# MarkFlex 沉浸式排版
+  const [markdown, setMarkdown] = useState(defaultContent.zh);
+  const prevLang = useRef(language);
+...
+  useEffect(() => {
+    updateStyle(config);
+  }, [config, language]);
 
-### 开始你的创作
-
-1. **左侧写字**: 输入 Markdown。
-2. **中间预览**: 所见即所得。
-3. **右侧调色**: 极致简约的控制面板。
-
-> 主题色会整体影响标题、加粗和列表。这就是 **Theme Driven** 的魔力。
-
----
-
-# Minimalist Writing
-
-This is a **simplified** writing experience. 
-Choose a color, pick a font, and let the software handle the rest.
-`);
+  useEffect(() => {
+    // If the user hasn't edited the default content, switch it when language changes
+    if (markdown === defaultContent[prevLang.current]) {
+      setMarkdown(defaultContent[language]);
+    }
+    prevLang.current = language;
+  }, [language, markdown]);
   const [images, setImages] = useState([]);
   const [toast, setToast] = useState(null);
 
@@ -106,9 +41,9 @@ Choose a color, pick a font, and let the software handle the rest.
   const exportStyleConfig = {
     global: {
       fontFamily: fontFamilies.find(f => f.id === config.fontId)?.stack || '',
-      lineHeight: '1.7',
-      letterSpacing: '0.05em',
-      paragraphSpacing: '1.5em',
+      lineHeight: config.theme === 'elegant' ? '1.85' : '1.6',
+      letterSpacing: config.theme === 'elegant' ? '0.08em' : '0.02em',
+      paragraphSpacing: config.theme === 'elegant' ? '2em' : '1.4em',
       headingColor: config.accentColor,
       headingAlign: config.theme === 'modern' ? 'center' : 'left'
     },
@@ -130,18 +65,25 @@ Choose a color, pick a font, and let the software handle the rest.
     const font = fontFamilies.find(f => f.id === currentConfig.fontId)?.stack;
     const baseSize = fontSizeLevels.find(s => s.id === currentConfig.sizeId)?.value || '16px';
     const heads = getHeadingSizes(baseSize);
+    const isElegant = currentConfig.theme === 'elegant';
+    const isModern = currentConfig.theme === 'modern';
     
     return `
       .preview-content {
         font-family: ${font};
-        line-height: 1.75;
+        line-height: ${isElegant ? '1.9' : '1.7'};
+        letter-spacing: ${isElegant ? '0.06em' : '0.02em'};
         color: ${currentTheme.text};
         text-align: ${currentConfig.isJustified ? 'justify' : 'left'};
+        padding: ${isElegant ? '0 40px' : '0'};
       }
       .preview-content h1, .preview-content h2, .preview-content h3, .preview-content h4 {
         color: ${currentConfig.accentColor};
-        text-align: ${currentConfig.theme === 'modern' ? 'center' : 'left'};
-        margin: 1.5em 0 1em 0;
+        text-align: ${isModern ? 'center' : 'left'};
+        margin: ${isElegant ? '2.5em 0 1.5em 0' : '1.5em 0 1em 0'};
+        border-bottom: ${isElegant ? `1px solid ${currentConfig.accentColor}33` : 'none'};
+        padding-bottom: ${isElegant ? '0.3em' : '0'};
+        font-weight: ${isElegant ? '400' : '600'};
       }
       .preview-content h1 { font-size: ${heads.h1}; }
       .preview-content h2 { font-size: ${heads.h2}; }
@@ -150,8 +92,8 @@ Choose a color, pick a font, and let the software handle the rest.
       
       .preview-content p {
         font-size: ${baseSize};
-        margin-bottom: 1.5em;
-        line-height: 1.75;
+        margin-bottom: ${isElegant ? '2em' : '1.5em'};
+        line-height: inherit;
       }
       .preview-content strong {
         color: ${currentConfig.accentColor};

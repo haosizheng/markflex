@@ -21,7 +21,7 @@ export const translations = {
     // Sizes
     fontSizeXS: 'XS',
     fontSizeS: 'Small',
-    fontSizeM: 'Recommended',
+    fontSizeM: 'Medium',
     fontSizeL: 'Large',
     fontSizeXL: 'XL',
     
