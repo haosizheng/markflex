@@ -8,7 +8,7 @@ import html2canvas from 'html2canvas';
  * @param {Object} t - Translation dictionary.
  * @param {Function} showToast - Toast notification function.
  */
-export const useRichTextExport = (previewRef, styleConfig, images, t, showToast) => {
+export const useRichTextExport = (previewRef, styleConfig, images, t, showToast, theme) => {
 
   const handleCopy = async () => {
     const previewContent = document.querySelector('.preview-content');
@@ -120,7 +120,7 @@ export const useRichTextExport = (previewRef, styleConfig, images, t, showToast)
     try {
       const tempWrapper = document.createElement('div');
       tempWrapper.style.padding = '20px';
-      tempWrapper.style.backgroundColor = '#ffffff';
+      tempWrapper.style.backgroundColor = theme.bg || '#ffffff';
       tempWrapper.style.position = 'absolute';
       tempWrapper.style.left = '-9999px';
       tempWrapper.style.width = '375px';
@@ -139,14 +139,20 @@ export const useRichTextExport = (previewRef, styleConfig, images, t, showToast)
         img.style.margin = '10px auto';
       });
       
+      contentClone.style.webkitFontSmoothing = 'antialiased';
+      contentClone.style.mozOsxFontSmoothing = 'grayscale';
+      contentClone.style.textRendering = 'optimizeLegibility';
+      
       tempWrapper.appendChild(contentClone);
       
       const canvas = await html2canvas(tempWrapper, {
-        backgroundColor: '#ffffff',
-        scale: 2,
+        backgroundColor: theme.bg || '#ffffff',
+        scale: 4,
         useCORS: true,
         logging: false,
         width: 375,
+        scrollX: 0,
+        scrollY: -window.scrollY,
       });
 
       document.body.removeChild(tempWrapper);

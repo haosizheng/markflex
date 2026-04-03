@@ -118,7 +118,7 @@ const App = () => {
     }
   };
 
-  const { handleCopy, handleSaveAsImage } = useRichTextExport(previewRef, exportStyleConfig, images, t, showToast);
+  const { handleCopy, handleSaveAsImage } = useRichTextExport(previewRef, exportStyleConfig, images, t, showToast, currentTheme);
 
   const generateCSS = (currentConfig) => {
     const font = fontFamilies.find(f => f.id === currentConfig.fontId)?.stack;
@@ -163,6 +163,14 @@ const App = () => {
         background: ${currentTheme.panelBg};
         margin: 1.5em 0;
         border-radius: 0 4px 4px 0;
+      }
+      .preview-content ul, .preview-content ol {
+        padding-left: ${isElegant ? '1.5em' : '1.2em'};
+        margin-bottom: ${isElegant ? '2em' : '1.5em'};
+      }
+      .preview-content li {
+        margin-bottom: 0.5em;
+        line-height: inherit;
       }
       .preview-content li::marker {
         color: ${currentConfig.accentColor};
