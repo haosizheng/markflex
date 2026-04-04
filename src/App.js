@@ -165,15 +165,40 @@ const App = () => {
         border-radius: 0 4px 4px 0;
       }
       .preview-content ul, .preview-content ol {
-        padding-left: ${isElegant ? '1.5em' : '1.2em'};
+        padding-left: 0;
         margin-bottom: ${isElegant ? '2em' : '1.5em'};
+        list-style: none;
+      }
+      .preview-content ol {
+        counter-reset: list-counter;
       }
       .preview-content li {
+        position: relative;
+        padding-left: ${isElegant ? '1.8em' : '1.5em'};
         margin-bottom: 0.5em;
         line-height: inherit;
       }
-      .preview-content li::marker {
+      .preview-content ol > li {
+        counter-increment: list-counter;
+      }
+      .preview-content ol > li::before {
+        content: counter(list-counter) ".";
+        position: absolute;
+        left: 0;
         color: ${currentConfig.accentColor};
+        font-weight: ${isElegant ? '400' : '600'};
+        width: 1.2em;
+      }
+      .preview-content ul > li::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: ${currentConfig.accentColor};
+        font-weight: bold;
+        width: 1.2em;
+      }
+      .preview-content li::marker {
+        display: none;
       }
       .preview-content code {
         background: ${currentTheme.panelBg};
